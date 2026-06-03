@@ -1,0 +1,16 @@
+[
+  {
+    "id": "prod_001",
+    "title": "Everyday Cotton T-Shirt",
+    "description": "Soft cotton t-shirt for daily wear.",
+    "price": 24.99,
+    "inventory": 42
+  },
+  {
+    "id": "prod_002",
+    "title": "Lightweight Travel Hoodie",
+    "description": "Packable hoodie for travel and casual use.",
+    "price": 59.99,
+    "inventory": 18
+  }
+]
