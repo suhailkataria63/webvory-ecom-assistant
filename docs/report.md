@@ -4,7 +4,7 @@
 
 The objective of this assignment is to design and prototype an AI-powered automation assistant for a practical business workflow. The selected use case is Shopify/eCommerce automation, focused on customer support and store operations.
 
-The prototype demonstrates how an assistant can classify customer queries, retrieve relevant product/order/policy context, recommend an action, draft a support reply, and decide whether to escalate the case to a human.
+The prototype demonstrates how an assistant can classify customer queries, retrieve relevant product/order/policy context, recommend an action, draft a support reply, explain its decision in a short `agent_decision_reason`, track lightweight metrics, and decide whether to escalate the case to a human.
 
 This is a proof of concept, not a production deployment. Real Shopify API integration, authentication, monitoring, and compliance controls are future work.
 
@@ -44,6 +44,7 @@ FastAPI backend
   -> keyword RAG over policy/FAQ files
   -> optional Gemini reply generation
   -> fallback reply generator
+  -> lightweight decision explanation and in-memory metrics
   -> JSON response
 ```
 
@@ -67,6 +68,8 @@ Shopify webhooks/API
 - Keyword scoring with boosts: easy to inspect and tune during early development.
 - Gemini: useful optional LLM layer while keeping the app functional without credentials.
 - Mock Shopify data: keeps the prototype self-contained while showing where real API integration would fit.
+- In-memory metrics: provide basic visibility into request volume, request types, and escalations without adding a database.
+- `agent_decision_reason`: gives a simple explainability layer so a reviewer or support agent can see why the workflow made its decision.
 
 LangChain, ChromaDB, Pinecone, and n8n are relevant for later stages, but they are not required for the first working prototype.
 
@@ -84,7 +87,7 @@ Production:
 - Backend hosting: depends on traffic and deployment platform.
 - LLM usage: variable token-based cost; should be tracked per request.
 - Vector database: free/local options may work early, while managed services add usage-based costs.
-- Monitoring/logging: may add platform costs at higher volume.
+- Monitoring/logging: may add platform costs at higher volume, but is important for observability around latency, cost, failures, and escalation behavior.
 - Human review tooling: may require helpdesk integration or internal dashboard development.
 
 A realistic production estimate depends on ticket volume, average prompt size, model choice, retrieval architecture, retention requirements, and support workflow.
@@ -96,6 +99,7 @@ A realistic production estimate depends on ticket volume, average prompt size, m
 - Gemini reply generation is optional and not guaranteed if the API key is missing or the provider call fails.
 - The prototype uses mock Shopify data, not live store data.
 - The app does not send real customer messages or modify real orders.
+- Metrics are in-memory only and reset when the server restarts.
 - No authentication, rate limiting, audit logging, or PII redaction has been added yet.
 - Human approval should be required before sending AI-drafted replies in production.
 
@@ -109,7 +113,7 @@ To scale this into a production-grade system:
 - add model fallback across Gemini/OpenAI/Claude
 - add human-in-the-loop review for risky cases
 - log classifications, retrieved context, model outputs, and final actions
-- monitor latency, cost, escalation rate, and customer satisfaction
+- expand observability for latency, cost, failed LLM calls, category distribution, escalation rate, and customer satisfaction
 - add evaluation datasets for common customer support scenarios
 
 ## Business Impact
@@ -120,6 +124,7 @@ The expected business value is operational leverage, not full replacement of sup
 - speed up first-response time
 - improve consistency of policy-based replies
 - help new support agents understand recommended actions
+- make agent decisions easier to inspect through a short explanation field
 - identify cases that need human attention earlier
 - create a foundation for future Shopify automation
 

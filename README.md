@@ -12,16 +12,18 @@ This prototype demonstrates how an AI assistant could support that workflow whil
 
 ## Features
 
-- FastAPI backend with `/health` and `/assist` endpoints
+- FastAPI backend with `/health`, `/assist`, and `/metrics` endpoints
 - Rule-based customer intent classification
 - Mock Shopify-style product and order data
 - File-based RAG-style retrieval from `policies.md` and `faqs.md`
 - Relevant snippet retrieval using keyword scoring and intent boosts
 - Recommended action generation
+- Lightweight agent-style decision explanation with `agent_decision_reason`
 - Customer reply drafting
 - Optional Gemini AI reply generation using `GEMINI_API_KEY`
 - Safe fallback reply generation when no API key is configured
 - Escalation logic for sensitive or unclear cases
+- In-memory metrics for requests, categories, and escalations
 
 ## Architecture Overview
 
@@ -44,6 +46,7 @@ Retrieval layer
 Agent coordinator
   - recommended action
   - escalation decision
+  - decision explanation
   - Gemini reply or fallback reply
       |
       v
@@ -103,6 +106,7 @@ curl -X POST http://127.0.0.1:8000/assist \
   "recommended_action": "Check return eligibility and provide return instructions.",
   "draft_reply": "Thanks for your message. Your item may be eligible for return if it is unused and within the return window.",
   "escalate": false,
+  "agent_decision_reason": "Category 'returns_refunds' was selected because refund or return keywords matched the message. Retrieved 2 product record(s), 1 matching order record(s), 3 policy/FAQ snippet(s). Escalation was not triggered because the request matched a supported low-risk workflow.",
   "context": {
     "products": [
       {
@@ -137,6 +141,26 @@ curl -X POST http://127.0.0.1:8000/assist \
 
 Actual output may vary slightly depending on the message and whether Gemini is enabled.
 
+## Metrics Example
+
+```bash
+curl http://127.0.0.1:8000/metrics
+```
+
+Sample response:
+
+```json
+{
+  "total_requests": 1,
+  "refund_requests": 1,
+  "order_status_requests": 0,
+  "product_questions": 0,
+  "escalations": 0
+}
+```
+
+Metrics are kept in memory for the prototype and reset when the server restarts. A production version would store operational metrics in a durable monitoring system.
+
 ## Optional Gemini Setup
 
 The app works without an LLM API key. If `GEMINI_API_KEY` is missing, the assistant uses the built-in fallback reply generator.
@@ -156,6 +180,6 @@ The Gemini integration is intentionally isolated in `backend/app/llm.py`, so it 
 - Replace keyword retrieval with embeddings and a vector database such as ChromaDB or Pinecone
 - Add authentication and request logging
 - Add test cases for classification, retrieval quality, and escalation behavior
-- Add monitoring for latency, cost, failed LLM calls, and escalation rates
+- Expand monitoring for latency, cost, failed LLM calls, category accuracy, and escalation rates
 - Add a small frontend dashboard for support agents
 - Add human review workflow before sending replies to customers

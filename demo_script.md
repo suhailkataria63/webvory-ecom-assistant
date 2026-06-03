@@ -32,11 +32,15 @@ Open `backend/app/main.py`.
 
 Open `backend/app/agent.py`.
 
-"The agent coordinates the flow: classification, retrieval, escalation, recommended action, and reply generation. If Gemini is configured, it can generate an AI reply. If not, it uses a safe fallback reply."
+"The agent coordinates the flow: classification, retrieval, escalation, recommended action, decision explanation, and reply generation. If Gemini is configured, it can generate an AI reply. If not, it uses a safe fallback reply."
 
 Open `backend/app/rag.py`.
 
 "The retrieval layer loads policies and FAQs from markdown files, splits them into sections, scores them against the customer message, and returns only the most relevant snippets. This is a lightweight RAG-style approach. A production version could replace this with embeddings and ChromaDB or Pinecone."
+
+Open `backend/app/metrics.py`.
+
+"This file tracks simple in-memory metrics such as total requests, refund requests, order status requests, product questions, and escalations. These metrics reset when the server restarts, so they are only for prototype visibility."
 
 ### 4. Run the Backend
 
@@ -85,9 +89,21 @@ curl -X POST http://127.0.0.1:8000/assist \
 
 Explain the output:
 
-"The response includes the detected category, the recommended action, a draft reply, whether the case should be escalated, and the retrieved context. For this message, the assistant should retrieve return, refund, and shipping-related snippets rather than returning the entire policy file."
+"The response includes the detected category, the recommended action, a draft reply, whether the case should be escalated, an `agent_decision_reason`, and the retrieved context. The reason field explains why the category was selected, what context was retrieved, and why escalation was or was not triggered. For this message, the assistant should retrieve return, refund, and shipping-related snippets rather than returning the entire policy file."
 
-### 7. Explain Optional Gemini
+### 7. Check `/metrics`
+
+Run:
+
+```bash
+curl http://127.0.0.1:8000/metrics
+```
+
+Explain:
+
+"The metrics endpoint shows basic monitoring signals for the prototype: total requests, refund requests, order status requests, product questions, and escalations. This is intentionally in-memory for now. In production, these metrics could be expanded and sent to a monitoring system."
+
+### 8. Explain Optional Gemini
 
 "Gemini is optional in this prototype. If `GEMINI_API_KEY` is set, the assistant tries to generate a more natural AI reply using the retrieved context. If the key is missing or the API call fails, the system still works and uses the fallback reply."
 
@@ -98,8 +114,8 @@ export GEMINI_API_KEY="your-api-key"
 uvicorn app.main:app --reload
 ```
 
-### 8. Conclude with Production Scaling
+### 9. Conclude with Production Scaling
 
-"This is a proof of concept, not a production deployment. The next production steps would be real Shopify API integration, authenticated access, better evaluation, monitoring, and semantic retrieval using embeddings with ChromaDB or Pinecone."
+"This is a proof of concept, not a production deployment. The next production steps would be real Shopify API integration, authenticated access, better evaluation, durable observability, and semantic retrieval using embeddings with ChromaDB or Pinecone."
 
 "The business value is reducing repetitive support work while keeping human review for sensitive or unclear cases. The goal is not to fully replace support agents, but to give them faster, grounded drafts and recommended next actions."
