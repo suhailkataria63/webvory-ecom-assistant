@@ -55,9 +55,11 @@ Structured JSON response
 
 ## Setup
 
+Use Python 3.11-3.13 for this prototype. The pinned `pydantic` version used by FastAPI may not install cleanly on newer pre-release or bleeding-edge Python versions.
+
 ```bash
 cd webvory-ai-ecommerce-assistant/backend
-python3 -m venv .venv
+python3.13 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```

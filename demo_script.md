@@ -55,11 +55,15 @@ uvicorn app.main:app --reload
 If a virtual environment has not been created yet:
 
 ```bash
-python3 -m venv .venv
+python3.13 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
+
+Mention:
+
+"This demo uses Python 3.11-3.13. The dependencies are pinned for a stable prototype environment."
 
 ### 5. Test the Health Endpoint
 
